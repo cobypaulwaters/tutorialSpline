@@ -1,0 +1,475 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+:root {
+  --color: #667dff;
+  --text-primary: #ffffff;
+  --text-secondary: #a0a0a0;
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #1a1a1a;
+  --accent: #00aeac;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --shadow: rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="light"] {
+  --text-primary: #1a1a1a;
+  --text-secondary: #666666;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8f9fa;
+  --border-color: rgba(0, 0, 0, 0.1);
+  --shadow: rgba(0, 0, 0, 0.1);
+}
+
+body {
+  font-family: "Inter", sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-x: hidden; /* helps prevent unwanted side scrolling */
+  line-height: 1.6; /* improve readability */
+  transition: background-color 0.3s ease, color 0.3s ease; /* when switching themes */
+}
+
+
+/* Loading Screen */
+
+.loader { 
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%; 
+  height: 100vh;
+  background: var(--bg-primary);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999; /* above all other content */ 
+  flex-direction: column;
+}
+
+.loader-text { 
+  font-size: 2rem;
+  font-weight: 600; 
+  margin-bottom: 2rem;
+  opacity: 0; /* start invisible, fade in with JS */
+}
+
+
+.loader-bar { 
+  width: 300px; 
+  height: 4px;
+  background: var(--bg-secondary);
+  border-radius: 2px;
+  overflow: hidden; /* ensures the inner bar doesn't overflow */
+}
+
+/* fills up left to right */
+.loader-progress { 
+  width: 0%; /* matches the width of the loader-bar */
+  height: 100%; /* matches the height of the loader-bar */
+  background: linear-gradient(90deg, var(--color, var(--accent))); 
+}
+
+
+/* Cursor */
+.cursor { 
+  position: fixed; 
+  width: 20px;
+  height: 20px;
+  background-color: var(--accent);
+  border-radius: 50%; /* makes it a circle */
+  pointer-events: none; /* Prevents cursor from interfering with clicks */
+  z-index: 9999; /* Above all other content */ 
+  transition: transform 0.1s ease; /* Smooth movement */
+  mix-blend-mode: difference; /* creates contrast on both light and dark backgrounds */
+}
+
+.cursor-follower { 
+  position: fixed; 
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--accent); 
+  border-radius: 50%; /* makes it a circle */
+  pointer-events: none; /* Prevents cursor from interfering with clicks */
+  z-index: 9998; /* Just below the main cursor */
+  transition: transform 0.15s ease; /* Smooth movement */ 
+}
+
+
+
+
+/* Navigation Bar */
+.nav { 
+  position: fixed; /* Keep the nav at the top even when scrolling down */
+  top: 0; /* Hugs to top of the browser */
+  width: 100vw; /* Full width */
+  padding: 1.5rem 2rem; /* Padding around the nav */
+  background-color: rgba(10, 10, 10, 0.5); /* Semi-transparent background */
+  backdrop-filter: blur(10px); /* Blur effect for background */
+  z-index: 1000; /* Ensure it stays above other content, 
+  prevents it being covered from other elements */
+  transition: background-color 0.3s ease; /* Smooth transition for background color */
+  transform: translateY(-100%); /* Initially hide the nav off-screen */
+}
+
+[data-theme="light"] .nav {
+  background-color: rgba(255, 255, 255, 0.5); /* Light theme nav background */
+}
+
+.nav-container { 
+  display: flex;
+  justify-content: space-between;
+  align-items: center; 
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.logo { 
+  font-size: 1.5rem; 
+  font-weight: bold;
+  color: var(--accent);
+  font-family: 'Playfair Display', serif;
+}
+
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: 2rem;
+  transition: transform 0.3s ease; /* Smooth transition for hover effect */
+}
+
+/* this is for the links inside the nav */
+.nav-links a {
+  text-decoration: none;
+  color: var(--text-primary);
+  font-weight: 500;
+  transition: color 0.3s ease; /* Smooth color transition */
+  position: relative; /* important for the underline effect */
+}
+
+/* hover effect for the links */
+.nav-links a::hover { 
+  color: var(--accent);
+}
+
+
+
+/* underline effect on hover */
+.nav-links a::after {
+  content: ''; /* Empty content for the pseudo-element */
+  position: absolute; /* Position it relative to the link */
+  width: 0; /* Start with no width */
+  height: 2px; /* Thickness of the underline */
+  bottom: -5px; /* Position it just below the text */
+  left: 0; /* Align to the left */
+  background-color: var(--accent); /* Underline color */
+  transition: width 0.3s ease; /* Smooth underline transition */
+}
+
+/* Expand underline on hover */
+.nav-links a:hover::after {
+  width: 100%; /* Expand underline to full width on hover */
+}
+  
+
+/* Theme Toggle */
+
+.theme-toggle { 
+  position: relative; /* Important for positioning the toggle */ 
+  width: 60px;
+  height: 30px; /* base size of the toggle */ 
+  background-color: var(--bg-secondary);
+  border-radius: 15px; /* Rounded edges */
+  cursor: pointer; /* Pointer cursor on hover */ 
+  transition: background-color 0.3s ease; /* Smooth background transition */
+  border: 2px solid var(--border-color);
+  margin-left: 1rem;
+} 
+
+/* creatring a sliding circle inside the toggle */
+
+.theme-toggle::before { 
+  content: '';  
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  background-color: var(--accent);
+  border-radius: 50%; /* Make it a circle */
+  transition: transform 0.3s ease; /* Smooth sliding effect */
+  box-shadow: 0 0 10px rgba(0, 255, 229, 0.7); /* Glow effect */
+}
+
+
+[data-theme="light"] .theme-toggle::before { 
+  transform: translate(30px); /* Slide to the right in light mode */
+  background-color: var(--color);
+  box-shadow: 0 0 10px rgba(25, 117, 255, 0.7); /* Glow effect in light mode */
+}
+
+/* will help users understand what mode they are in */
+
+.theme-toggle-icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.8rem;
+  transition: opacity 0.3s ease;
+  pointer-events: none; /* Prevents icon from interfering with toggle click */
+}
+
+/* red icon on the left */
+
+.theme-toggle-icon.dark {
+  right: 6px;
+  opacity: 0;
+}
+
+/* blue icon on the right */
+
+.theme-toggle-icon.light {
+  left: 5px;
+  opacity: 1;
+}
+
+[data-theme="light"] .theme-toggle-icon.dark {
+  opacity: 1;
+}
+
+[data-theme="light"] .theme-toggle-icon.light {
+  opacity: 0;
+}
+
+
+
+/* Mobile Menu */
+.menu-toggle { 
+  display: none; /* Hidden by default, shown on mobile */
+  flex-direction: column; 
+  cursor: pointer;
+  z-index: 1001; /* Above nav */
+}
+
+.menu-toggle span { 
+  width: 25px;
+  height: 3px;
+  background: var(--text-primary);
+  margin: 3px 0;
+  transform-origin: center; /* important for rotation */
+
+}
+
+/* Transform the menu icon into a cross when active */
+
+
+/* First bar rotates 45 degrees */
+.menu-toggle.active span:nth-child(1) {
+  transform: rotate(45deg) translate(6px, 6px);
+}
+
+.menu-toggle.active span:nth-child(2) {
+  opacity: 0; /* Hide the middle bar */
+}
+
+/* Third bar rotates -45 degrees */
+.menu-toggle.active span:nth-child(3) {
+  transform: rotate(-45deg) translate(6px, -6px);
+}
+
+
+/* Mobile nav bar */
+.mobile-menu {
+  position: fixed; 
+  left: 0; /* pins to the left */
+  top: 0;
+  width: 100%; /* Will fill the whole screen */
+  height: 100vh; /* Full viewport height */
+  background-color: var(--bg-primary);
+  display: flex;
+  flex-direction: column; /* Stack links vertically */
+  align-items: center; 
+  justify-content: center;
+  z-index: 999; /* Below the menu toggle */
+  transform: translateX(-100%); /* Hide off-screen to the left */
+  transition: transform 0.3s ease; /* Smooth slide-in effect */
+}
+
+.mobile-menu.active {
+  transform: translateX(0); /* Slide in to view */
+}
+
+/* Mobile nav links */
+.mobile-menu a { 
+  color: var(--text-primary); /* adapts between themes */
+  text-decoration: none;
+  font-size: 2rem;
+  font-weight: 600;
+  margin: 1rem 0; /* Spacing between links */ 
+  font-family: 'Playfair Display', serif;
+  transform: translateY(20px); /* Shifts links down initially */
+  transition: all 0.3s ease; /* Smooth transition for slide-up effect */
+  opacity: 0; /* Start with links invisible */ 
+  /* Allows for a fade in affect that I will do in JS */
+}
+
+/* When Active slide links up and fade in */
+.mobile-menu.active a {
+  transform: translateY(0); /* Slide links to original position */
+  opacity: 1; /* Make links visible */
+}
+
+
+/* as soon as mobile menu is active, stagger the links */ 
+.mobile-menu a:nth-child(1) {
+  transition-delay: 0.1s; /* Staggered delay for each link */
+}
+.mobile-menu a:nth-child(2) {
+  transition-delay: 0.2s;
+}
+.mobile-menu a:nth-child(3) {
+  transition-delay: 0.3s;
+}
+.mobile-menu a:nth-child(4) {
+  transition-delay: 0.4s;
+}
+.mobile-menu a:nth-child(5) {
+  transition-delay: 0.5s;
+}
+
+
+
+
+
+
+
+/* Hero Section */
+.hero { 
+  height: 100vh; /* full viewport height */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative; /* for any absolute children */
+  overflow: hidden; /* prevents overflow from animations */
+}
+
+.hero-bg { 
+  position: absolute; 
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 50% rgba(0, 102, 255, 0.1) 0%, transparent 70%);
+}
+
+
+.hero-image { 
+  height: 60%; 
+  margin-left: 5%; 
+  margin-right: 5%;
+}
+
+.hero-content { 
+  text-align: center;
+  z-index: 2; /* above the background */
+  max-width: 800px; 
+  padding: 0 2rem;
+}
+
+.hero-title { 
+  font-size: clamp(3rem, 8vw, 8rem);
+  font-weight: 800;
+  line-height: 0.9;
+  margin-bottom: 1rem;
+  font-family: 'Playfair Display', serif;
+  filter: blur(10px); /* initial blur effect */
+  transform: translateY(5rem); /* initial downward shift */
+  opacity: 0; /* start invisible */
+}
+
+
+.hero-subtitle { 
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  color: var(--text-secondary);
+  margin-bottom: 2rem;
+  filter: blur(10px); /* initial blur effect */
+  transform: translateY(5rem); /* initial downward shift */
+  opacity: 0; /* start invisible */
+}
+
+.hero-description { 
+  font-size: 1.2rem;
+  color: var(--text-secondary);
+  margin-bottom: 3rem;
+  filter: blur(10px); /* initial blur effect */
+  transform: translateY(5rem); /* initial downward shift */
+  opacity: 0; /* start invisible */
+}
+
+.cta-button { 
+  display: inline-block; /* allows padding and margin */ 
+  padding: 1rem 2.5rem;
+  background: linear-gradient(135deg, var(--color), var(--accent));
+  color: var(--text-primary);
+  text-decoration: none;
+  border-radius: 50px; /* rounded edges */
+  transition: transform 0.3s ease, box-shadow 0.3s ease; /* smooth hover effects */
+  filter: blur(10px); /* initial blur effect */
+  transform: translateY(5rem); /* initial downward shift */
+  opacity: 0; /* start invisible */
+}
+
+.cta-button:hover { 
+  transform: translateY(-5px); /* lift effect */
+  box-shadow: 0 10px 20px var(--shadow); /* shadow effect */
+}
+
+.hero-3d-model { 
+  position: absolute;
+  width: 130%; 
+  z-index: -1; /* behind other content */
+}
+
+@media (max-width: 1080px) {
+  .hero-image {
+    height: 38%; 
+    margin: 1rem 0; 
+  }
+}
+
+@media (max-width: 768px) {
+  .nav-links {
+    display: none; /* hide nav links on mobile */
+  }
+
+  .menu-toggle {
+    display: flex; /* show menu toggle on mobile */
+  }
+
+  .hero-content {
+    padding: 0 1rem;
+  }
+
+  .nav-container { 
+    padding: 0 1rem;
+  }
+
+  .hero {
+    flex-direction: column-reverse; /* stack content vertically */
+    text-align: center;
+  }
+
+  .hero-image {
+    height: 30%; 
+    margin: 0; 
+  }
+
+  .cursor, .cursor-follower {
+    display: none; /* hide custom cursor on mobile for usability */
+  }
+
+}
